@@ -18,10 +18,7 @@ st.markdown("""
         overflow-x: hidden !important;
     }
     
-    /* 
-       THE BACKGROUND FIX 
-       Forces a soft frosted lavender-to-slate gradient instead of plain white.
-    */
+    /* Forces a soft frosted lavender-to-slate gradient */
     .stApp {
         background: linear-gradient(135deg, #f3edf9 0%, #ffffff 45%, #eef1f6 100%) !important;
     }
@@ -40,10 +37,6 @@ st.markdown("""
         text-shadow: 0px 4px 20px rgba(212, 175, 55, 0.4); 
     }
     
-    /* ==========================================
-       UX MICRO-INTERACTIONS
-       ========================================== */
-       
     /* 1. Button Physics */
     div.stButton > button {
         transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
@@ -54,14 +47,14 @@ st.markdown("""
         box-shadow: 0px 8px 20px rgba(106, 13, 173, 0.3) !important; 
     }
     
-    /* 2. Input Fields & Dropdowns Hover Physics */
+    /* 2. Input Fields Hover Physics */
     div[data-baseweb="select"] > div, 
     div[data-baseweb="input"] > div, 
     div[data-baseweb="number_input"] > div {
         transition: all 0.3s ease-in-out !important;
         border-radius: 6px !important;
         border: 1px solid transparent;
-        background-color: rgba(255, 255, 255, 0.7) !important; /* Slight transparency for inputs */
+        background-color: rgba(255, 255, 255, 0.7) !important; 
     }
     
     div[data-baseweb="select"] > div:hover, 
@@ -81,7 +74,6 @@ st.markdown("""
         transform: translateY(-1px) !important;
     }
     
-    /* Clean Tab Styling */
     .stTabs { 
         border-top: 3px solid #6A0DAD; 
         padding-top: 10px; 
@@ -89,7 +81,6 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# Main Dashboard Header (Renamed for Maintenance Focus)
 st.title("⚙️ Predictive Maintenance Scheduler")
 st.markdown("Forecast equipment health and schedule proactive maintenance before critical failures occur.")
 st.markdown("---")
@@ -108,21 +99,22 @@ model = load_model()
 if model is None:
     st.error(f"⚠️ Model file not found. Please run `python train_machine.py` first.")
     
-    # --- CLOUD DEBUGGING SONAR ---
+    # ==========================================
+    # CLOUD DEBUGGING SONAR 
+    # ==========================================
     st.warning("🔍 **Cloud Debugging Info:**")
     st.write(f"**Streamlit is currently looking here:** `{BASE_DIR}`")
     st.write("**Files and folders Streamlit can see in this directory:**")
-    st.write(os.listdir(BASE_DIR))
     
-    # Check if a 'model' folder exists at all, regardless of capitalization
-    for item in os.listdir(BASE_DIR):
-        if item.lower() == 'model' and os.path.isdir(os.path.join(BASE_DIR, item)):
-            st.write(f"**Found a folder named '{item}'. Its contents are:**")
-            st.write(os.listdir(os.path.join(BASE_DIR, item)))
-            
-else:
-    # ==========================================
-    # SIDEBAR: PARAMETER CONFIGURATION (Keep your existing sidebar code here)
+    try:
+        st.write(os.listdir(BASE_DIR))
+        for item in os.listdir(BASE_DIR):
+            if item.lower() == 'model' and os.path.isdir(os.path.join(BASE_DIR, item)):
+                st.write(f"**Found a folder named '{item}'. Its contents are:**")
+                st.write(os.listdir(os.path.join(BASE_DIR, item)))
+    except Exception as e:
+        st.write(f"Error reading directory: {e}")
+
 else:
     # ==========================================
     # SIDEBAR: PARAMETER CONFIGURATION
@@ -186,7 +178,9 @@ else:
                     features = ['Type', 'Air temperature [K]', 'Process temperature [K]', 'Rotational speed [rpm]', 'Torque [Nm]', 'Tool wear [min]']
                     X_pred = df[features].copy()
                     
-                    X_pred['Type'] = X_pred['Type'].map({'L': 0, 'M': 1, 'H': 2})
+                    # Handles both potential formats (L/M/H or Low/Medium/High)
+                    if X_pred['Type'].dtype == object:
+                        X_pred['Type'] = X_pred['Type'].map({'L': 0, 'M': 1, 'H': 2, 'Low': 0, 'Medium': 1, 'High': 2})
                     
                     predictions = model.predict(X_pred)
                     df['Predicted_Cycles_Left'] = np.round(predictions).astype(int)
