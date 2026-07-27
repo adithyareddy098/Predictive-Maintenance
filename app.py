@@ -107,6 +107,22 @@ model = load_model()
 
 if model is None:
     st.error(f"⚠️ Model file not found. Please run `python train_machine.py` first.")
+    
+    # --- CLOUD DEBUGGING SONAR ---
+    st.warning("🔍 **Cloud Debugging Info:**")
+    st.write(f"**Streamlit is currently looking here:** `{BASE_DIR}`")
+    st.write("**Files and folders Streamlit can see in this directory:**")
+    st.write(os.listdir(BASE_DIR))
+    
+    # Check if a 'model' folder exists at all, regardless of capitalization
+    for item in os.listdir(BASE_DIR):
+        if item.lower() == 'model' and os.path.isdir(os.path.join(BASE_DIR, item)):
+            st.write(f"**Found a folder named '{item}'. Its contents are:**")
+            st.write(os.listdir(os.path.join(BASE_DIR, item)))
+            
+else:
+    # ==========================================
+    # SIDEBAR: PARAMETER CONFIGURATION (Keep your existing sidebar code here)
 else:
     # ==========================================
     # SIDEBAR: PARAMETER CONFIGURATION
